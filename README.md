@@ -9,7 +9,7 @@
 ./install.sh
 ```
 
-설치기는 전역 지침과 로컬 스킬 `simplify`, `aso`, `seo-audit`를 심볼릭 링크로 연결합니다. 목적지에 다른 파일이나 링크가 있으면 중단합니다.
+설치기는 전역 지침을 심볼릭 링크로 연결합니다. 이 저장소가 이전에 설치한 로컬 스킬 링크는 제거합니다. 목적지에 다른 파일이나 링크가 있으면 중단합니다.
 
 Waza는 Codex CLI로 설치합니다. 기존 checkout에서 옮길 때는 설치 성공 후 이 저장소의 기존 Waza 링크만 제거합니다.
 
@@ -33,6 +33,6 @@ codex plugin add waza@waza
 
 ## 출처 및 라이선스
 
-[Waza](https://github.com/tw93/Waza), [Superpowers](https://github.com/obra/superpowers), [Caveman](https://github.com/JuliusBrussee/caveman), [Ponytail](https://github.com/DietrichGebert/ponytail), [Marketing Skills](https://github.com/coreyhaines31/marketingskills) (`aso`, `seo-audit`).
+[Waza](https://github.com/tw93/Waza), [Superpowers](https://github.com/obra/superpowers), [Caveman](https://github.com/JuliusBrussee/caveman), [Ponytail](https://github.com/DietrichGebert/ponytail).
 
 [MIT License](LICENSE)

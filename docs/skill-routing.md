@@ -6,8 +6,6 @@
   - Systematic debugging; find root cause before applying fixes. No blind patches.
 - **Code Review / PR Check / Release Gates / Audit**: `/check`
   - Inspect diffs, test coverage, and release readiness.
-- **Code Simplification & Refactoring**: `/simplify`
-  - Reduce structural complexity, improve readability without altering behavior.
 - **UI/UX Design / Visual Styling**: `/ui`
   - Production-grade UI components, typography, visual polish.
 - **Technical Documentation / Prose**: `/write`
@@ -18,7 +16,3 @@
   - Fetch and summarize external web or document content.
 - **Engineering Health Audit / Config Drift**: `/health`
   - Audit rules, skills, configs, and AI maintainability.
-- **App Store Optimization**: `/aso`
-  - Audit and optimize App Store and Google Play metadata, assets, and conversion.
-- **Search Engine Optimization Audit**: `/seo-audit`
-  - Audit technical health, indexation, on-page factors, and content quality for websites.

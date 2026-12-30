@@ -35,9 +35,11 @@ link() {
 }
 
 link "$root/config/AGENTS.md" "$codex_dir/AGENTS.md"
-for skill in "$root"/skills/*; do
-    [[ -f "$skill/SKILL.md" ]] || continue
-    link "$skill" "$skills_dir/${skill##*/}"
+for name in simplify aso seo-audit; do
+    target="$skills_dir/$name"
+    if [[ -L "$target" && "$(readlink "$target")" == "$root/skills/$name" ]]; then
+        run rm "$target"
+    fi
 done
 
 # Keep the old skills available until the replacement installs successfully.

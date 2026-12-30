@@ -19,7 +19,7 @@ Persistent global environment instructions for Codex CLI. Loaded into every sess
 ## 3. Using-Superpowers & Skill Execution Mandate
 
 Before any response or action, including questions and inspection, invoke relevant or requested skills even when applicability is uncertain. Announce their purpose, follow the live protocol, and create a todo per checklist item.
-Use process skills first: get approval through think before non-trivial builds and structural changes, use think for value judgments, use hunt for crash and regression investigations and before bug fixes, use simplify then check for refactors, and use check for reviews, audits, verification and releases. Apply relevant execution skills after the process skill.
+Use process skills first: get approval through think before non-trivial builds and structural changes, use think for value judgments, use hunt for crash and regression investigations and before bug fixes, use check after refactors, and use check for reviews, audits, verification and releases. Apply relevant execution skills after the process skill.
 
 Obtain explicit authorization before deleting user data, spending money, publishing, deploying, or rewriting pushed history.
 
