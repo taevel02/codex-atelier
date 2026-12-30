@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Codex Rig: install Caveman without Codex SessionStart hooks and Ponytail with native hooks.
+# Codex Atelier: install Caveman without Codex SessionStart hooks and Ponytail with native hooks.
 set -euo pipefail
 
 DRY_RUN=false
@@ -17,13 +17,13 @@ say_cmd() { printf '  +'; printf ' %q' "$@"; printf '\n'; }
 
 if [[ "$DRY_RUN" == true ]]; then
   echo '[DRY-RUN] Token tools (no files or settings will be changed):'
-  say_cmd npm install -g @caveman-ai/cli@latest
+  say_cmd npm install -g @caveman-ai/cli@4.1.0
   say_cmd caveman telemetry off
   say_cmd caveman off routing --yes
   say_cmd caveman disable codex
   say_cmd npx -y "github:JuliusBrussee/caveman#${CAVEMAN_REF}" -- --only codex --no-hooks --non-interactive
   echo '  + remove only the old Caveman SessionStart handler (backup hooks.json first)'
-  say_cmd codex plugin marketplace add DietrichGebert/ponytail
+  say_cmd codex plugin marketplace add DietrichGebert/ponytail --ref v5.4.0
   say_cmd codex plugin add ponytail@ponytail
   echo '  ! Codex /hooks: trust Ponytail hooks manually after install'
   exit 0
@@ -38,7 +38,7 @@ node -e 'const [major,minor]=process.versions.node.split(".").map(Number); proce
   || { echo '[ERROR] Caveman CLI requires Node.js 22.13 or later.' >&2; exit 1; }
 
 if ! command -v caveman >/dev/null 2>&1; then
-  npm install -g @caveman-ai/cli@latest
+  npm install -g @caveman-ai/cli@4.1.0
 fi
 
 # Opt out before invoking other Caveman CLI commands.
@@ -95,15 +95,16 @@ if (removed) {
 JS
 
 # Official Codex plugin owns Ponytail's lifecycle hooks; do not copy hooks JSON.
-if ! codex plugin marketplace list 2>/dev/null | grep -i 'ponytail' >/dev/null; then
-  codex plugin marketplace add DietrichGebert/ponytail
+if codex plugin list --marketplace ponytail --json | node -e '
+const {installed} = JSON.parse(require("fs").readFileSync(0, "utf8"));
+process.exit(installed.some(p => p.pluginId === "ponytail@ponytail" &&
+  p.version === "5.4.0" && p.enabled &&
+  p.marketplaceSource?.source === "https://github.com/DietrichGebert/ponytail.git") ? 0 : 1);
+'; then
+  echo '[SKIP] Ponytail 5.4.0 already enabled.'
 else
-  echo '[SKIP] Ponytail marketplace already registered.'
-fi
-if ! codex plugin list 2>/dev/null | grep -i 'ponytail' >/dev/null; then
+  codex plugin marketplace add DietrichGebert/ponytail --ref v5.4.0
   codex plugin add ponytail@ponytail
-else
-  echo '[SKIP] Ponytail plugin already installed.'
 fi
 
 echo '[OK] Restart Codex and use /hooks to trust Ponytail hooks.'

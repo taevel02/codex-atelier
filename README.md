@@ -1,73 +1,38 @@
-# Codex Rig
+# Codex Atelier
 
-**Codex Rig** is an automated, modular, and minimalist configuration repository tailored specifically for the **Codex CLI** environment. It provisions global agent instructions, Korean UX enforcement, concise response rules, optional Caveman input compression, Ponytail hooks, git atomic commit protocols, and a focused suite of engineering skills (Waza + local core).
+`config/AGENTS.md`는 Codex의 전역 지침입니다. 한국어 응답, 스킬 실행 순서, 커밋 규칙은 여기에서 관리합니다. 루트 `AGENTS.md`는 이 저장소의 작업 지침입니다.
 
----
+## 설치
 
-## Features
-
-- **Automated Symlink Setup (`install.sh`)**: One-command installation linking global instructions and engineering skills directly to `~/.codex/` and `~/.agents/skills/` with `--dry-run` preview support and orphaned symlink cleanup.
-- **Global Instructions (`~/.codex/AGENTS.md`)**:
-  - **Korean UX Enforcement**: Mandatory Korean responses for all user-facing explanations, plans, and reviews, while preserving technical symbols, code blocks, and logs in English.
-  - **Using-Superpowers Mandate**: Anti-rationalization gate enforcing proactive skill execution (`/think`, `/hunt`, `/check`, etc.) before code is written.
-  - **Response Style**: Concise Korean communication without conversational filler.
-  - **Atomic Commit Protocol**: Standardized 1-line Conventional Commits upon completing verified units of work.
-- **Core Engineering Skills Suite**:
-  - Upstream `tw93/Waza` (`plugins/waza`): The gold-standard software engineering workflow skills.
-  - Local core execution skill: `simplify` (code refactoring for clarity without changing behavior).
-
----
-
-## Installation
-
-### Preview Setup (Dry-Run)
-Inspect what symlinks and plugin updates will be executed without modifying the filesystem:
 ```bash
 ./install.sh --dry-run
-```
-
-### Apply Configuration
-Apply symlinks to `~/.codex/` and `~/.agents/skills/`:
-```bash
 ./install.sh
 ```
 
-### Ponytail and Caveman
+설치기는 전역 지침과 로컬 스킬 `simplify`, `aso`, `seo-audit`를 심볼릭 링크로 연결합니다. 목적지에 다른 파일이나 링크가 있으면 중단합니다.
 
-`install.sh` installs Caveman's Codex skills without its `SessionStart` hook, disables Caveman routing, and installs Ponytail through the Codex plugin marketplace. Preview with `./install.sh --dry-run`; set `CODEX_RIG_TOKEN_TOOLS=0` to skip these tools. `scripts/setup-token-tools.sh` can also run on its own.
+Waza는 Codex CLI로 설치합니다. 기존 checkout에서 옮길 때는 설치 성공 후 이 저장소의 기존 Waza 링크만 제거합니다.
 
-Restart Codex, then review and trust Ponytail hooks with `/hooks`. Use `caveman codex` when you want the optional local input compression proxy; plain `codex` does not use that proxy.
+```bash
+codex plugin marketplace add tw93/Waza --ref v3.45.0
+codex plugin add waza@waza
+```
 
----
+작업 유형별 스킬은 [스킬 선택 참고표](docs/skill-routing.md)에서 확인할 수 있습니다.
 
-## Available Skills (Callable via `$`)
+## Caveman과 Ponytail
 
-| Category | Skill | Purpose |
-| :--- | :--- | :--- |
-| **Waza Suite** | `/think` | Pre-build planning, architecture design & decision validation |
-| | `/hunt` | Root cause diagnosis, bug fix & regression investigation |
-| | `/check` | Code review, diff inspection, release gates & project audit |
-| | `/ui` | UI/UX design, visual polish & component styling |
-| | `/write` | Technical documentation, release notes & copywriting |
-| | `/learn` | Deep research, synthesizing material & compiling sources |
-| | `/read` | Extracting web URLs & reading PDF documents |
-| | `/health` | Engineering health audit & config drift check |
-| **Local Tool** | `/simplify` | Refactor code for clarity and maintainability without altering behavior |
-| | `/aso` | Audit and improve App Store and Google Play listings |
-| | `/seo-audit` | Technical, on-page, and content SEO audit for websites |
+기본 설치는 `scripts/setup-token-tools.sh`도 실행합니다. 생략하려면 `CODEX_ATELIER_TOKEN_TOOLS=0 ./install.sh`를 사용하세요. 기존 `CODEX_RIG_TOKEN_TOOLS`도 지원합니다.
 
----
+- Caveman CLI 4.1.0은 npm을 사용합니다. 설치기는 telemetry와 클라우드 routing을 끄고, 필요한 경우 v4.0.1 스킬을 SessionStart hook 없이 설치합니다. 입력 압축은 `caveman codex`로 실행할 때 사용합니다.
+- Ponytail v5.4.0은 Codex marketplace로 설치합니다. 새 세션에서 `/hooks`를 열어 사용할 hook을 검토하고 신뢰하세요.
 
-## References & Acknowledgements
+## 검증
 
-- **[tw93/Waza](https://github.com/tw93/Waza)**: Upstream repository for core engineering workflow skills.
-- **[obra/superpowers](https://github.com/obra/superpowers)**: Source reference for `/using-superpowers`.
-- **[juliusbrussee/caveman](https://github.com/juliusbrussee/caveman)**: Source reference for `/caveman`.
-- **[coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills/tree/main/skills/aso)**: Source adapted for `/aso` (MIT).
-- **[coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills/tree/main/skills/seo-audit)**: Source adapted for `/seo-audit` (MIT).
+`./scripts/verify.sh`는 shell 문법과 저장소가 관리하는 상시 지침 및 스킬 설명의 크기를 검사합니다.
 
----
+## 출처 및 라이선스
 
-## License
+[Waza](https://github.com/tw93/Waza), [Superpowers](https://github.com/obra/superpowers), [Caveman](https://github.com/JuliusBrussee/caveman), [Ponytail](https://github.com/DietrichGebert/ponytail), [Marketing Skills](https://github.com/coreyhaines31/marketingskills) (`aso`, `seo-audit`).
 
-This project is licensed under the [MIT License](LICENSE).
+[MIT License](LICENSE)

@@ -1,161 +1,59 @@
 #!/usr/bin/env bash
-
-# Codex Environment Setup Script
-
 set -euo pipefail
 
-# ANSI Color Codes
-CYAN='\033[0;36m'
-GREEN='\033[0;32m'
-YELLOW='\033[1;33m'
-BLUE='\033[0;34m'
-RED='\033[0;31m'
-DIM='\033[2m'
-BOLD='\033[1m'
-NC='\033[0m'
+dry_run=false
+case "${1:-}" in
+    --dry-run|-d) dry_run=true ;;
+    '') ;;
+    *) printf 'Unsupported option: %s\n' "$1" >&2; exit 2 ;;
+esac
+[[ $# -le 1 ]] || exit 2
 
-DRY_RUN=false
-for arg in "$@"; do
-    case $arg in
-        --dry-run|-d)
-            DRY_RUN=true
-            shift
-            ;;
-    esac
-done
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+codex_dir="${CODEX_HOME:-$HOME/.codex}"
+skills_dir="$HOME/.agents/skills"
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CODEX_HOME="${CODEX_HOME:-${HOME}/.codex}"
-AGENTS_HOME="${HOME}/.agents"
-
-if [ "$DRY_RUN" = true ]; then
-    echo -e "${YELLOW}[DRY-RUN] Previewing Codex environment setup...${NC}\n"
-else
-    echo -e "${CYAN}[SETUP] Installing Codex environment...${NC}\n"
-fi
-
-# 1. Initialize and Update Submodules
-if [ -f "${SCRIPT_DIR}/.gitmodules" ]; then
-    if [ "$DRY_RUN" = true ]; then
-        echo -e "${DIM}[INFO] Would initialize & update submodules via git submodule update --init --recursive${NC}\n"
+run() {
+    if "$dry_run"; then
+        printf '+'; printf ' %q' "$@"; printf '\n'
     else
-        echo -e "${BLUE}[UPDATE] Updating submodules...${NC}"
-        git -C "${SCRIPT_DIR}" submodule update --init --recursive --quiet || echo -e "${YELLOW}[WARN] Failed submodule update${NC}"
-        echo ""
-    fi
-fi
-
-make_symlink() {
-    local src="$1"
-    local dst="$2"
-    local name
-    name="$(basename "$src")"
-    local dst_dir
-    dst_dir="$(dirname "$dst")"
-    local rel_dst="${dst#$HOME/}"
-
-    if [ "$DRY_RUN" = true ]; then
-        echo -e "  ${YELLOW}[DRY-RUN]${NC} ${BOLD}${name}${NC}\n     ${DIM}-> ~/${rel_dst}${NC}"
-    else
-        mkdir -p "${dst_dir}"
-        if [ -e "${dst}" ] || [ -L "${dst}" ]; then
-            rm -rf "${dst}"
-        fi
-        ln -sfn "${src}" "${dst}"
-        echo -e "  ${GREEN}✓${NC} ${BOLD}${name}${NC}\n     ${DIM}-> ~/${rel_dst}${NC}"
+        "$@"
     fi
 }
 
-clean_orphans() {
-    local dir="$1"
-    [ -d "$dir" ] || return 0
-
-    for link in "$dir"/*; do
-        if [ -L "$link" ] && [ ! -e "$link" ]; then
-            if [ "$DRY_RUN" = true ]; then
-                echo -e "  ${YELLOW}[CLEAN DRY-RUN]${NC} Orphaned link: ${link}"
-            else
-                rm -f "$link"
-                echo -e "  ${RED}✗${NC} Removed orphaned link: ${link}"
-            fi
-        fi
-    done
+link() {
+    local source="$1" target="$2"
+    if [[ -L "$target" && "$(readlink "$target")" == "$source" ]]; then
+        return
+    fi
+    if [[ -e "$target" || -L "$target" ]]; then
+        printf 'Destination exists: %s\n' "$target" >&2
+        return 1
+    fi
+    run mkdir -p "$(dirname "$target")"
+    run ln -s "$source" "$target"
 }
 
-# 2. Global Instructions (AGENTS.md)
-echo -e "${BOLD}Global Agent Instructions (~/.codex/AGENTS.md)${NC}"
-if [ -f "${SCRIPT_DIR}/config/AGENTS.md" ]; then
-    make_symlink "${SCRIPT_DIR}/config/AGENTS.md" "${CODEX_HOME}/AGENTS.md"
-fi
+link "$root/config/AGENTS.md" "$codex_dir/AGENTS.md"
+for skill in "$root"/skills/*; do
+    [[ -f "$skill/SKILL.md" ]] || continue
+    link "$skill" "$skills_dir/${skill##*/}"
+done
 
-# Cleanup redundant instructions.md if present
-if [ -e "${CODEX_HOME}/instructions.md" ] || [ -L "${CODEX_HOME}/instructions.md" ]; then
-    if [ "$DRY_RUN" = true ]; then
-        echo -e "  ${YELLOW}[CLEAN DRY-RUN]${NC} Redundant instructions: ${CODEX_HOME}/instructions.md"
-    else
-        rm -rf "${CODEX_HOME}/instructions.md"
-        echo -e "  ${RED}✗${NC} Removed redundant: ${CODEX_HOME}/instructions.md"
-    fi
-fi
-echo ""
-
-# 3. Clean up orphaned symlinks
-echo -e "${BOLD}Cleaning Orphaned Paths${NC}"
-if [ -d "${CODEX_HOME}/skills" ] && [ ! -L "${CODEX_HOME}/skills" ]; then
-    if [ "$DRY_RUN" = true ]; then
-        echo -e "  ${YELLOW}[CLEAN DRY-RUN]${NC} Legacy real directory: ${CODEX_HOME}/skills"
-    else
-        rm -rf "${CODEX_HOME}/skills"
-        echo -e "  ${RED}✗${NC} Removed legacy directory: ${CODEX_HOME}/skills"
-    fi
-fi
-clean_orphans "${AGENTS_HOME}/skills"
-echo ""
-
-# 4. Discover and Install Skills (~/.agents/skills)
-echo -e "${BOLD}Installing Skills (~/.agents/skills)${NC}"
-if [ "$DRY_RUN" = false ]; then
-    mkdir -p "${AGENTS_HOME}/skills"
-fi
-SKILL_DIRS=("${SCRIPT_DIR}/skills")
-if [ -d "${SCRIPT_DIR}/plugins" ]; then
-    for plugin_skills in "${SCRIPT_DIR}/plugins/"*/skills; do
-        if [ -d "${plugin_skills}" ]; then
-            SKILL_DIRS+=("${plugin_skills}")
-        fi
-    done
-fi
-
-for skill_dir in "${SKILL_DIRS[@]}"; do
-    if [ -d "${skill_dir}" ]; then
-        for skill_path in "${skill_dir}/"*; do
-            if [ -d "${skill_path}" ]; then
-                skill_name="$(basename "${skill_path}")"
-                make_symlink "${skill_path}" "${AGENTS_HOME}/skills/${skill_name}"
-            fi
-        done
+# Keep the old skills available until the replacement installs successfully.
+run codex plugin marketplace add tw93/Waza --ref v3.45.0
+run codex plugin add waza@waza
+for name in think hunt check ui read write learn health; do
+    target="$skills_dir/$name"
+    if [[ -L "$target" && "$(readlink "$target")" == "$root/plugins/waza/skills/$name" ]]; then
+        run rm "$target"
     fi
 done
 
-# 5. Directory Link for Codex CLI Compatibility
-if [ "$DRY_RUN" = true ]; then
-    echo -e "\n  ${YELLOW}[DRY-RUN]${NC} Link ${CODEX_HOME}/skills -> ${AGENTS_HOME}/skills"
-else
-    ln -sfn "${AGENTS_HOME}/skills" "${CODEX_HOME}/skills"
-    echo -e "\n  ${GREEN}✓${NC} ${BOLD}Codex Skills Link${NC}\n     ${DIM}-> ${CODEX_HOME}/skills -> ${AGENTS_HOME}/skills${NC}"
-fi
-
-if [ "${CODEX_RIG_TOKEN_TOOLS:-1}" = "1" ]; then
-    if [ "$DRY_RUN" = true ]; then
-        bash "${SCRIPT_DIR}/scripts/setup-token-tools.sh" --dry-run
+if [[ "${CODEX_ATELIER_TOKEN_TOOLS:-${CODEX_RIG_TOKEN_TOOLS:-1}}" == 1 ]]; then
+    if "$dry_run"; then
+        bash "$root/scripts/setup-token-tools.sh" --dry-run
     else
-        bash "${SCRIPT_DIR}/scripts/setup-token-tools.sh"
+        bash "$root/scripts/setup-token-tools.sh"
     fi
-fi
-
-echo ""
-if [ "$DRY_RUN" = true ]; then
-    echo -e "${GREEN}[OK] Dry-run preview complete.${NC}"
-else
-    echo -e "${GREEN}[OK] Codex environment setup complete.${NC}"
 fi
